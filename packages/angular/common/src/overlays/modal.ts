@@ -6,6 +6,7 @@ import {
   EventEmitter,
   NgZone,
   TemplateRef,
+  OnDestroy,
 } from '@angular/core';
 import type { Components, ModalBreakpointChangeEventDetail } from '@ionic/core/components';
 
@@ -99,25 +100,32 @@ const MODAL_METHODS = [
 })
 
 // eslint-disable-next-line @angular-eslint/directive-class-suffix
-export class IonModal {
+export class IonModal implements OnDestroy {
   // TODO(FW-2827): type
   @ContentChild(TemplateRef, { static: false }) template: TemplateRef<any>;
 
   isCmpOpen = false;
 
   protected el: HTMLElement;
+  protected ionMountListener: () => void;
+  protected ionDidDismissListener: () => void;
 
   constructor(c: ChangeDetectorRef, r: ElementRef, protected z: NgZone) {
     this.el = r.nativeElement;
 
-    this.el.addEventListener('ionMount', () => {
+    this.ionMountListener = () => {
       this.isCmpOpen = true;
       c.detectChanges();
-    });
-    this.el.addEventListener('didDismiss', () => {
+    };
+
+    this.ionDidDismissListener = () => {
       this.isCmpOpen = false;
       c.detectChanges();
-    });
+    };
+
+    this.el.addEventListener('ionMount', this.ionMountListener);
+    this.el.addEventListener('didDismiss', this.ionDidDismissListener);
+
     proxyOutputs(this, this.el, [
       'ionModalDidPresent',
       'ionModalWillPresent',
@@ -129,5 +137,10 @@ export class IonModal {
       'willDismiss',
       'didDismiss',
     ]);
+  }
+
+  ngOnDestroy(): void {
+    this.el.removeEventListener('ionMount', this.ionMountListener);
+    this.el.removeEventListener('didDismiss', this.ionDidDismissListener);
   }
 }
