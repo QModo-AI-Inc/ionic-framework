@@ -28,7 +28,7 @@
     "@angular/platform-browser-dynamic": "^18.0.0",
     "@angular/platform-server": "^18.0.0",
     "@angular/router": "^18.0.0",
-    "@angular/ssr": "^18.0.0",
+    "@angular/ssr": "^18.2.21",
     "@ionic/angular": "^8.0.0",
     "@ionic/angular-server": "^8.0.0",
     "core-js": "^3.33.2",
